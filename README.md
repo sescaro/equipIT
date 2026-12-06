@@ -40,4 +40,4 @@ What it includes:
 6. Create an Index.html file.  Copy the contents of Index.html in this repo to the html file in your App Script.
 7. Create a Code.gs file.  Copy the contents of Code.gs in this repo to the gs file in your App Script.
 	- Replace the Google Form links with the published links from your own forms.
-8. To deploy, follow ([these instructions](https://developers.google.com/apps-script/concepts/deployments#create-versioned)).
+8. To deploy, follow [these instructions](https://developers.google.com/apps-script/concepts/deployments#create-versioned).
