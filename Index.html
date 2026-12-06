@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #D3D9DF; color: #333; }
+    .navbar { background: #36404A; display: flex; padding: 0 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .tab-btn { background: none; border: none; color: rgba(255,255,255,0.8); padding: 16px 20px; font-size: 15px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab-btn:hover { color: white; }
+    .tab-btn.active { color: white; border-bottom: 3px solid #ffffff; }
+    
+    .tab-content { display: none; max-width: 900px; margin: 25px auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+    .tab-content.active { display: block; }
+    
+    iframe { width: 100%; height: 750px; border: none; }
+    
+    .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+    input[type="text"] { flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; }
+    button.primary { background: #1a73e8; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    
+    .user-card { border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px; margin-bottom: 15px; background: #fafafa; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .Active { background: #e6f4ea; color: #1e8e3e; }
+    .Offboarded { background: #fce8e6; color: #c5221f; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .record-box { background: white; padding: 10px; border-radius: 4px; border: 1px solid #eee; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Tabs -->
+  <div class="navbar">
+    <button class="tab-btn active" onclick="openTab(event, 'homeTab')">🏡 Home</button>
+    <button class="tab-btn" onclick="openTab(event, 'searchTab')">🔍 Directory Lookup</button>
+    <button class="tab-btn" onclick="openTab(event, 'onboardTab')">🟢 Onboarding Form</button>
+    <button class="tab-btn" onclick="openTab(event, 'offboardTab')">🔴 Offboarding Form</button>
+    <button class="tab-btn" onclick="openTab(event, 'updatesTab')">📝 Update Records Form</button>
+  </div>
+
+  <!-- TAB 1: Homepage -->
+  <div id ="homeTab" class="tab-content active">
+    <h2>Welcome to equipIT</h2>
+    <p>equipIT is an all-in-one platform that assists IT staff with tracking staff onboarding, offboarding, and computer & HR updates.  With this information, they can dynamically search for deployed equipment through their organization's staff directory.</p>
+    
+    <h3>🔍 Directory Lookup</h3>
+    <ul>
+      <li>Search records by entering a name, email address, computer name, serial number, or MAC address.</li>
+    </ul>
+    
+    <h3>🟢 Onboarding Form</h3>
+    <ul>
+      <li>Fill out this form when hiring <strong>new or rehired</strong> employees.</li>
+    </ul>
+
+    <h3>🔴 Offboarding Form</h3>
+    <ul>
+      <li>Fill out this form when a staff member is <strong>leaving the organization</strong>.</li>
+    </ul>
+
+    <h3>📝 Staff Updates Form</h3>
+    <ul>
+      <li>Fill out this form if a staff member's HR information or assigned computer information needs to be updated.</li>
+    </ul>
+  </div>
+
+  <!-- TAB 2: User Search & Data Retrieval -->
+  <div id="searchTab" class="tab-content">
+    <h2>Employee Asset History</h2>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search by employee name, email, computer name, serial number..." onkeyup="if(event.key === 'Enter') runSearch()">
+      <button class="primary" onclick="runSearch()">Search</button>
+    </div>
+    <div id="resultsArea">
+      <p style="color: #666;">Enter a name, email, computer name, serial number, or MAC address above to pull a staff member's records.</p>
+    </div>
+  </div>
+
+  <!-- TAB 3: Embedded Onboarding Google Form -->
+  <div id="onboardTab" class="tab-content">
+    <iframe src="REPLACE FORM LINK">Loading…</iframe>  <!-- REPLACE FORM LINK-->
+  </div>
+
+  <!-- TAB 4: Embedded Offboarding Google Form -->
+  <div id="offboardTab" class="tab-content">
+    <iframe src="REPLACE FORM LINK">Loading…</iframe>  <!-- REPLACE FORM LINK-->
+  </div>
+
+    <!-- TAB 5: Embedded Updates Google Form -->
+  <div id="updatesTab" class="tab-content">
+    <iframe src="REPLACE FORM LINK">Loading…</iframe>  <!-- REPLACE FORM LINK-->
+  </div>
+
+  <script>
+    function openTab(evt, tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      evt.currentTarget.classList.add('active');
+    }
+
+    function runSearch() {
+      const query = document.getElementById('searchInput').value;
+      const resultsArea = document.getElementById('resultsArea');
+      resultsArea.innerHTML = '<p>Searching records...</p>';
+
+      google.script.run.withSuccessHandler(renderUsers).searchUserData(query);
+    }
+
+    function renderUsers(users) {
+      const resultsArea = document.getElementById('resultsArea');
+      if (!users || users.length === 0) {
+        resultsArea.innerHTML = '<p>No matching records found.</p>';
+        return;
+      }
+
+      resultsArea.innerHTML = users.map(u => {
+        const status = (u.status || '').trim();
+        const isOffboarded = status.toLowerCase() === 'offboarded';
+
+        const cardFooter = `
+          <div style="margin-top: 12px; padding-top: 8px; border-top: 1px solid #eee; display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+            <div><strong>Last Updated By:</strong> ${u.lastUpdatedBy || 'N/A'}</div>
+            <div><strong>Last Updated:</strong> ${u.timestamp || 'N/A'}</div>
+          </div>
+        `;
+
+        const computerDetails = `
+          <div class="record-box">
+            <div style="font-weight:bold; color:#1a73e8; margin-bottom:6px">Computer Details</div>
+            <div><strong>Computer Name:</strong> <code>${u.compName || 'N/A'}</code></div>
+            <div><strong>Machine Type:</strong> ${u.compType || 'N/A'}</div>
+            <div><strong>Model:</strong> ${u.compBrand || 'N/A'} ${u.compModel || ''}</div>
+            <div><strong>Serial / Service Tag:</strong> <code>${u.serialTag || 'N/A'}</code></div>
+            <div><strong>MAC Address:</strong> <code>${u.macAddress || 'N/A'}</code></div>
+          </div>
+        `;
+        // if Staff left organization
+        if (isOffboarded) {
+          return `
+            <div class="user-card">
+              <div class="card-header">
+                <div>
+                  <strong style="font-size: 18px;">${u.fullName}</strong> (${u.email})<br>
+                  <small style="color: #555;">
+                    Last Day: ${u.startLastDate || 'No Date'}
+                  </small>
+                </div>
+                <span class="badge ${status}">${status}</span>
+              </div>
+              <div class="grid">
+                ${computerDetails}
+              </div>
+              ${cardFooter}
+            </div>
+          `;
+        }
+
+        // 2. ACTIVE VIEW: Full user profile, employment info, computer details, & accessories/software
+        return `
+          <div class="user-card">
+            <div class="card-header">
+              <div>
+                <strong style="font-size: 18px;">${u.fullName}</strong> (${u.email})<br>
+                <small style="color: #555;">
+                  ${u.jobTitle || 'No Title'} &bull; ${u.department || 'No Dept'} &bull; Supervisor: ${u.directSupervisor || 'N/A'}
+                </small>
+              </div>
+              <span class="badge ${status}">${status || 'Active'}</span>
+            </div>
+
+            <div class="grid">
+              <div class="record-box">
+                <div style="font-weight:bold; color:#1e8e3e; margin-bottom:6px;">Employment & Admin Info</div>
+                <div><strong>Start Date:</strong> ${u.startLastDate || 'N/A'}</div>
+                <div><strong>Order Numbers:</strong> ${u.orderNumbers || 'None'}</div>
+                <div><strong>Notes:</strong> ${u.userNotes || 'None'}</div>
+              </div>
+
+              ${computerDetails}
+
+              <div class="record-box">
+                <div style="font-weight:bold; color:#5f6368; margin-bottom:6px;">Accessories & Software</div>
+                <div><strong>Accessories:</strong> ${u.accessories || 'None'}</div>
+                <div><strong>Specialty Software:</strong> ${u.softwareLicenses || 'None'}</div>
+              </div>
+            </div>
+            ${cardFooter}
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
