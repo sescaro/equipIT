@@ -35,7 +35,7 @@ What it includes:
 1. Open a Google Sheet. Name the project equipIT.
 2. Rename the sheet/tab at the bottom of your window: Staff_Directory
 3. Locate *Tools* on the top of your screen.  Click on *Create a new form*. Create 3 forms and name them each as **_Onboarding_**, **_Offboarding_**, and **_Staff_Updates_**.
-4. Format the questions for each form accordingly.  The questions can be found here.  Publish the forms to retrieve the responder links.
+4. Format the questions for each form accordingly.  The questions can be found [here](https://docs.google.com/document/d/19jKgvWUs6JKobclSEef6v4RnhAzatcvpCho9v0wMSpE/edit?usp=sharing).  Publish the forms to retrieve the responder links.
 5. Locale *Extensions* on the top of your screen. Click on *App Script*.
 6. Create an Index.html file.  Copy the contents of Index.html in this repo to the html file in your App Script.
 7. Create a Code.gs file.  Copy the contents of Code.gs in this repo to the gs file in your App Script.
